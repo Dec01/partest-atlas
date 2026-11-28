@@ -1,7 +1,7 @@
 ---
 title: Журнал операций над документацией
 status: current
-verified: 2026-11-17
+verified: 2026-11-28
 sources: []
 audience: maintainer
 allow_version_literals: true
@@ -11,6 +11,20 @@ allow_version_literals: true
 
 Хронология: что сделано с документацией и почему. Новые записи сверху.
 Формат строки: дата · операция (ingest / update / lint / restructure) · что затронуто.
+
+## 2026-11-28 · update · подготовка кандидата 0.5.0
+
+`Unreleased` свёрнут в 0.5.0: Python ≥ 3.14 и `partest>=3.0.0,<4`. Номер поднят
+в единственном источнике — `partest_atlas/__init__.py`; `SCHEMA_VERSION` и формат
+артефактов не менялись. [[status]] синхронизирована: 0.4.0 опубликована, 0.5.0 —
+подготовленный, но ещё не выпущенный кандидат. Commit, push, тег и PyPI не выполнялись.
+
+## 2026-11-27 · update · Python 3.14 и partest 3.0.0 (не выпущено)
+
+README, [[howto/prepare-a-project]] и [[status]] — минимальная версия Python 3.14 и
+зависимость `partest>=3.0.0,<4`; CHANGELOG — раздел Unreleased.
+`tests/test_packaging.py` проверяет новую планку в установленных метаданных. Версия пакета
+и `SCHEMA_VERSION` не менялись.
 
 ## 2026-11-17 · update · подготовка кандидата 0.4.0
 

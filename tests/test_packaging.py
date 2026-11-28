@@ -12,8 +12,7 @@ pytest грузит `pytest11` на старте, **до сбора тестов
 
 **Читаются метаданные установленного дистрибутива, а не `pyproject.toml`.** Так делает
 и сам pytest, когда грузит плагины; значит проверяется то, что потребитель получит, а не
-то, что мы написали. Попутно отпадает разбор TOML, которого в стандартной библиотеке
-3.10 нет вовсе.
+то, что мы написали. Попутно отпадает разбор TOML: метаданные уже подготовлены установщиком.
 
 **Граница, которую надо знать.** Против самого тяжёлого случая — объявлен плагин,
 модуля нет — этот файл бессилен по устройству: такой дефект валит pytest на старте,
@@ -110,11 +109,37 @@ def test_installing_the_package_does_not_break_a_foreign_pytest_run(tmp_path):
     )
 
 
+def test_python_and_partest_requirements():
+    """Потребитель получает проверенную линию Python и partest, а не прежние метаданные."""
+    dist = metadata.distribution(DIST)
+    assert dist.metadata["Requires-Python"] == ">=3.14"
+    python_classifiers = {
+        item
+        for item in (dist.metadata.get_all("Classifier") or [])
+        if item.startswith("Programming Language :: Python :: 3")
+    }
+    assert python_classifiers == {
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.14",
+    }
+    partest_requirement = next(
+        (
+            item
+            for item in (dist.requires or [])
+            if re.match(r"^partest(?=[<>=!~;\s])", item, re.IGNORECASE)
+        ),
+        None,
+    )
+    assert partest_requirement is not None, "зависимость partest исчезла из метаданных"
+    normalized = re.sub(r"\s+", "", partest_requirement)
+    assert normalized in {"partest>=3.0.0,<4", "partest<4,>=3.0.0"}
+
+
 def _toml_section(text: str, header: str) -> str:
     """Тело раздела `[header]` до следующего заголовка; пусто, если раздела нет.
 
-    Регулярным выражением, а не tomllib: на 3.10 TOML в стандартной библиотеке нет, а
-    проверка источника версии должна идти на каждом поддерживаемом Python.
+    Регулярным выражением: для проверки источника версии нужен только текст двух разделов,
+    полный разбор pyproject здесь не требуется.
     """
     m = re.search(rf"^\[{re.escape(header)}\][ \t]*$(.*?)(?=^\[|\Z)", text, re.M | re.S)
     return m.group(1) if m else ""
@@ -126,6 +151,8 @@ def test_version_has_one_source():
     В 0.2.1 номер жил в двух местах, при выпуске подняли один: метаданные колеса
     говорили 0.2.1, а публичный `partest_atlas.__version__` — 0.2.0.
     """
+    package = importlib.import_module("partest_atlas")
+    assert metadata.version(DIST) == package.__version__
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     project = _toml_section(text, "project")
     assert project, "в pyproject.toml нет раздела [project]"

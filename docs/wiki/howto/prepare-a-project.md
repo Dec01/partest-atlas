@@ -1,7 +1,7 @@
 ---
 title: Как подготовить проект с автотестами к сбору
 status: current
-verified: 2026-11-17
+verified: 2026-11-27
 sources: [partest_atlas/artifacts.py, partest_atlas/cli.py, partest_atlas/config.py, partest_atlas/collect/specs.py, pyproject.toml]
 audience: user
 ---
@@ -32,6 +32,8 @@ audience: user
 вы пишете мимо контракта, — она просто построит неверную картину.
 
 ## 1. Установка
+
+Требуется Python 3.14 или новее.
 
 ```bash
 pip install partest-atlas

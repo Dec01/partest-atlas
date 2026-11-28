@@ -8,7 +8,7 @@ name = "partest-atlas"
 dynamic = ["version"]
 description = "Сбор наблюдений о системе и о прогоне тестов в версионированные артефакты — агент карты «Веха»"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.14"
 license = { text = "MIT" }
 authors = [{ name = "dec01" }]
 keywords = ["testing", "coverage", "observability", "pytest", "openapi"]
@@ -18,17 +18,16 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Testing",
 ]
 
 # partest импортируется при записи артефакта (`partest.redact` — всё, что попадает в
 # артефакт) и командой `collect` (confpartest, `partest.openapi.resolve_swagger`, проверка
-# «только SELECT»). Пол 2.8: загрузка спецификации и `redact_url` — у владельца, своей
-# копии в atlas нет (до 2.8 их нет в partest). С 2.6.0 импорт partest не ходит в сеть —
-# этот довод пола держится и дальше. Потолок <3: мажор partest — смена публичного API.
+# «только SELECT»). Загрузка спецификации и `redact_url` остаются у владельца, своей копии
+# в atlas нет. Потолок <4: мажор partest — смена публичного API.
 dependencies = [
-    "partest>=2.8,<3",
+    "partest>=3.0.0,<4",
     "PyYAML>=6.0.2",
 ]
 
