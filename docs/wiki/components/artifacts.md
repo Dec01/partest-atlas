@@ -1,7 +1,7 @@
 ---
 title: Контракт артефактов
 status: current
-verified: 2026-12-16
+verified: 2026-12-18
 sources: [partest_atlas/artifacts.py, partest_atlas/__init__.py, partest_atlas/cli.py, partest_atlas/collect/ui_flow.py, partest_atlas/collect/specs.py]
 audience: agent
 ---

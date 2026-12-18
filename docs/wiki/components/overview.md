@@ -1,7 +1,7 @@
 ---
 title: Карта пакета
 status: current
-verified: 2026-12-16
+verified: 2026-12-18
 sources: [partest_atlas/__init__.py, pyproject.toml, partest_atlas/cli.py, partest_atlas/wrap.py, partest_atlas/plugins/db_effects.py, partest_atlas/collect/db_effects.py, partest_atlas/collect/bus_flow.py, partest_atlas/collect/specs.py, partest_atlas/plugins/bus_flow.py, partest_atlas/plugins/ui_flow.py, partest_atlas/config.py, partest_atlas/collect/ui_flow.py]
 audience: agent
 ---

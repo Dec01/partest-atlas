@@ -1,7 +1,7 @@
 ---
 title: Команда collect — наблюдения без прогона
 status: current
-verified: 2026-12-16
+verified: 2026-12-18
 sources: [partest_atlas/cli.py, partest_atlas/lang.py, partest_atlas/config.py, partest_atlas/collect/openapi.py, partest_atlas/collect/db_schema.py, partest_atlas/collect/container_logs.py, partest_atlas/collect/specs.py, partest_atlas/adapters/postgres.py, partest_atlas/plugins/db_effects.py, pyproject.toml]
 audience: user
 ---
