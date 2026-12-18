@@ -1,7 +1,7 @@
 ---
 title: Как подготовить проект с автотестами к сбору
 status: current
-verified: 2026-11-27
+verified: 2026-12-18
 sources: [partest_atlas/artifacts.py, partest_atlas/cli.py, partest_atlas/config.py, partest_atlas/collect/specs.py, pyproject.toml]
 audience: user
 ---

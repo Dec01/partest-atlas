@@ -379,9 +379,11 @@ def _resolved_from(location: str, placed: str, base: Path, notes: List[str], sho
     return None
 
 
-def _resolve(entry: Any, base: Path, shown: str, notes: List[str]) -> Tuple[Dict[str, Any], Optional[str]]:
+def _resolve(entry: Any, base: Path, shown: str, notes: List[str],
+             auth: Any = None) -> Tuple[Dict[str, Any], Optional[str]]:
     """Документ записи — `partest.openapi.resolve_swagger` с потолками размера и времени — и
-    откуда взят локальный относительный путь (:func:`_resolved_from`)."""
+    откуда взят локальный относительный путь (:func:`_resolved_from`). Учётные данные
+    передаются только владельцу загрузки и нигде здесь не выводятся."""
     from partest.conf import resolve_entry_location  # noqa: PLC0415
     from partest.openapi import OpenApiResolveError, resolve_swagger  # noqa: PLC0415
 
@@ -399,6 +401,7 @@ def _resolve(entry: Any, base: Path, shown: str, notes: List[str]) -> Tuple[Dict
             timeout=FETCH_TIMEOUT_SEC,
             total_timeout=FETCH_TOTAL_TIMEOUT_SEC,
             max_redirects=MAX_REDIRECTS,
+            auth=auth,
         )
     except OpenApiResolveError as exc:
         # partest уже убрал из сообщения учётные данные и строку запроса; redact — вторым
@@ -422,6 +425,15 @@ def _load(
     conf = _confpartest(root)
     base = Path(getattr(conf, "__file__")).resolve().parent
     entries = _entries(conf)
+    from partest.conf import validate_confpartest  # noqa: PLC0415
+
+    # Одна публичная реализация валидации на семейство: неизвестная служба или кривая пара
+    # отклоняется до сети. Значения пар сюда не попадают ни в сообщения, ни в артефакт.
+    configured_auth = getattr(conf, "swagger_auth", None)
+    auth_errors = [error for error in validate_confpartest(conf)
+                   if error.startswith("swagger_auth")]
+    if auth_errors:
+        raise SourceError("invalid swagger_auth: " + _redact_text("; ".join(auth_errors)))
     if service is not None and service not in entries:
         raise SourceError(t(
             f"службы {_redact_text(service)!r} нет в swagger_files; есть: "
@@ -435,7 +447,8 @@ def _load(
         entry = entries[name]
         source = source_of(name, entry.kind, entry.location)
         document, resolved_from = _resolve(
-            entry, base, f"{source['service']} ({source['location']})", notes)
+            entry, base, f"{source['service']} ({source['location']})", notes,
+            auth=(configured_auth or {}).get(name))
         if resolved_from is not None:
             source["resolvedFrom"] = resolved_from
         out.append(Loaded(name, document, source))

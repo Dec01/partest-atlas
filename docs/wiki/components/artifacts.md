@@ -1,7 +1,7 @@
 ---
 title: Контракт артефактов
 status: current
-verified: 2026-11-17
+verified: 2026-12-16
 sources: [partest_atlas/artifacts.py, partest_atlas/__init__.py, partest_atlas/cli.py, partest_atlas/collect/ui_flow.py, partest_atlas/collect/specs.py]
 audience: agent
 ---
@@ -97,7 +97,8 @@ audience: agent
   результат прогона с исполненными тестами и полностью прочитанными страницами записывается
   как текущий `links: []` с нулевой сводкой при коде pytest `OK` или `TESTS_FAILED`.
   `--collect-only`, прочие коды завершения (usage, interrupted, internal) и неудачный drain
-  прежний файл сохраняют.
+  прежний файл сохраняют. Действия забираются по ходу ответов, поэтому закрытие страницы
+  после последнего вызова не стирает уже накопленные связи.
 
 Что внутри `runner.history` и что значит срез покрытия в его записях — [[components/history]].
 

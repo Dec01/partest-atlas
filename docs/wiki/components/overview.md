@@ -1,7 +1,7 @@
 ---
 title: Карта пакета
 status: current
-verified: 2026-11-17
+verified: 2026-12-16
 sources: [partest_atlas/__init__.py, pyproject.toml, partest_atlas/cli.py, partest_atlas/wrap.py, partest_atlas/plugins/db_effects.py, partest_atlas/collect/db_effects.py, partest_atlas/collect/bus_flow.py, partest_atlas/collect/specs.py, partest_atlas/plugins/bus_flow.py, partest_atlas/plugins/ui_flow.py, partest_atlas/config.py, partest_atlas/collect/ui_flow.py]
 audience: agent
 ---
@@ -196,7 +196,8 @@ E). Цена — выдержка `settle_sec` на каждой границе:
 плагин записывает текущий `links: []` с нулевой сводкой после прогона с исполненными тестами
 и полностью прочитанными страницами при коде pytest `OK` или `TESTS_FAILED`. `--collect-only`,
 прочие коды завершения (usage, interrupted, internal) и неудачный drain прежний файл сохраняют;
-без `ATLAS_UI_FLOW` файл не трогается.
+действия забираются по ходу ответов, поэтому закрытие страницы после последнего вызова не стирает
+уже накопленные связи; без `ATLAS_UI_FLOW` файл не трогается.
 
 `settle_sec` и `per_test_limit` у `db_effects`, `settle_sec` у `bus_flow` — конечные
 неотрицательные числа; `0` — это ноль, кривое значение выключает плагин как ошибку

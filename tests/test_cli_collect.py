@@ -233,6 +233,48 @@ def test_without_service_every_service_is_collected_into_one_artifact(проек
     assert "служб 2" in out
 
 
+def test_swagger_auth_is_validated_and_scoped_to_each_service(проект, запустить, monkeypatch):
+    _confpartest(
+        проект,
+        {"магазин": ["local", "spec/openapi.json"], "склад": ["local", "stock.json"]},
+        "swagger_auth = {'магазин': ('unit-user', 'unit-password'), "
+        "'склад': ('stock-user', 'stock-password')}\n",
+    )
+    _спецификация(проект)
+    _спецификация(проект, "stock.json", ВТОРАЯ)
+    calls = []
+
+    def resolve(source, **kwargs):
+        calls.append((source, kwargs))
+        return ВТОРАЯ if source[1].endswith("stock.json") else СПЕЦИФИКАЦИЯ
+
+    monkeypatch.setattr("partest.openapi.resolve_swagger", resolve)
+    код, out, err = запустить("collect", "openapi", "--root", проект)
+
+    assert код == 0, err
+    assert [call[1]["auth"] for call in calls] == [
+        ("unit-user", "unit-password"), ("stock-user", "stock-password"),
+    ]
+    raw = _артефакт(проект, "contract.openapi").read_text(encoding="utf-8")
+    assert "unit-password" not in raw + out + err
+    assert "stock-password" not in raw + out + err
+
+
+def test_swagger_auth_with_unknown_service_is_refused_before_loading(проект, запустить):
+    _confpartest(
+        проект, {"магазин": ["local", "spec/openapi.json"]},
+        "swagger_auth = {'чужая': ('unit-user', 'unit-password')}\n",
+    )
+    _спецификация(проект)
+
+    код, out, err = запустить("collect", "openapi", "--root", проект)
+
+    assert код == 1
+    assert "invalid swagger_auth" in _одна_строка(err)
+    assert "unit-password" not in out + err
+    assert not _артефакт(проект, "contract.openapi").exists()
+
+
 def test_with_service_only_that_service_is_replaced(проект, запустить):
     _confpartest(проект, {"магазин": ["local", "spec/openapi.json"], "склад": ["local", "stock.json"]})
     _спецификация(проект)

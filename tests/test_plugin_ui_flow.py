@@ -93,6 +93,32 @@ def test_drain_clears_the_buffers():
     assert recorder.drain(page) == []
 
 
+def test_actions_are_collected_during_responses_and_survive_page_close():
+    page = ФейковаяСтраница([
+        {"type": "click", "ts": 10**12, "control": "save", "screen": "/orders/1"},
+    ])
+    recorder = ui_flow.Recorder(window_ms=10**12).attach(page)
+    request = type("Request", (), {
+        "url": "/api/v1/orders", "method": "POST",
+        "frame": type("Frame", (), {"page": page})(),
+    })()
+    response = type("Response", (), {"request": request, "status": 201})()
+    recorder._on_response(response)
+
+    assert [action["control"] for action in recorder.actions] == ["save"]
+    assert len(recorder.calls) == 1
+
+    class TargetClosedError(Exception):
+        pass
+
+    page.evaluate = lambda expr: (_ for _ in ()).throw(TargetClosedError("closed"))
+    links = recorder.drain(page)
+    assert [(link["control"], link["method"], link["path"]) for link in links] == [
+        ("save", "POST", "/api/v1/orders"),
+    ]
+    assert recorder.actions == [] and recorder.calls == []
+
+
 def test_the_dummy_looks_like_a_recorder_and_does_nothing():
     """Тест не должен обрастать ветками ради карты."""
     пустышка = plugin._Пустышка()
@@ -227,6 +253,17 @@ def _прежний_файл(pytester, monkeypatch):
     assert _прогнать(pytester, monkeypatch, "run-previous", passed=2)["links"]
     path = _путь_артефакта(pytester)
     return path, path.read_bytes()
+
+
+def test_real_plugin_without_attached_page_preserves_previous_file_bytes(pytester, monkeypatch):
+    path, before = _прежний_файл(pytester, monkeypatch)
+    pytester.makepyfile(test_flow="def test_without_page():\n    pass\n")
+
+    result = _запустить(pytester, monkeypatch, "run-without-page")
+
+    result.assert_outcomes(passed=1)
+    assert "страницы не подключены" in result.stdout.str()
+    assert path.read_bytes() == before
 
 
 def test_real_plugin_collect_only_preserves_previous_file_bytes(pytester, monkeypatch):

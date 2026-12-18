@@ -1,7 +1,7 @@
 ---
 title: Команда collect — наблюдения без прогона
 status: current
-verified: 2026-11-17
+verified: 2026-12-16
 sources: [partest_atlas/cli.py, partest_atlas/lang.py, partest_atlas/config.py, partest_atlas/collect/openapi.py, partest_atlas/collect/db_schema.py, partest_atlas/collect/container_logs.py, partest_atlas/collect/specs.py, partest_atlas/adapters/postgres.py, partest_atlas/plugins/db_effects.py, pyproject.toml]
 audience: user
 ---
@@ -79,6 +79,9 @@ swagger_files = {
     "магазин": ["local", "docs/openapi.yaml"],          # от текущего каталога, иначе от confpartest.py
     "склад":   ["url", "https://host/v3/api-docs"],     # адрес — в окружении проекта
 }
+# Необязательно, если сам Swagger за Basic Auth. Значения приходят из окружения
+# проекта; каждая пара применяется только к одноимённой службе и требует HTTPS.
+swagger_auth = {"склад": ("user-from-env", "password-from-env")}
 ```
 
 - `confpartest.py` загружает `partest.load_confpartest` — это **импорт кода проекта**, но
@@ -91,7 +94,9 @@ swagger_files = {
   пути не исполняется. Уже загруженный в процессе чужой `confpartest` — отказ.
 - Запись `swagger_files` читает `partest.conf.parse_swagger_entry` (виды `local`, `file`,
   `path`, `url` в любом регистре), документ загружает и разбирает
-  `partest.openapi.resolve_swagger`. Локальный относительный путь — по правилу partest
+  `partest.openapi.resolve_swagger`. `swagger_auth` проверяется общей для семейства функцией:
+  неизвестная служба или негодная пара отклоняется до сети; пара передаётся только владельцу
+  загрузки и не попадает в сообщения или артефакт. Локальный относительный путь — по правилу partest
   (`partest.conf.resolve_entry_location`), как у его покрытия: путь, существующий от текущего каталога, берётся оттуда, иначе — от
   каталога `confpartest.py`. Адрес — под политикой TLS проекта (`confpartest.tls_verify`,
   `PARTEST_TLS_VERIFY`), `user:password@` — в заголовок, а не в адрес запроса. Потолки:

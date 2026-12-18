@@ -290,6 +290,12 @@ class Recorder:
     def _on_response(self, response: Any) -> None:
         import time as _time
 
+        # Действия забираем по ходу, пока страница жива: иначе при её закрытии
+        # между последним ответом и teardown накопленные вызовы теряли бы смысл.
+        try:
+            self.pull_actions(response.request.frame.page)
+        except Exception:
+            pass
         try:
             request = response.request
             self.calls.append(
@@ -309,8 +315,16 @@ class Recorder:
             self.actions.append(action)
 
     def drain(self, page: Any) -> List[Dict[str, Any]]:
-        """Собрать связи и очистить буферы."""
-        self.pull_actions(page)
+        """Собрать связи и очистить буферы.
+
+        Закрытая страница не отменяет уже накопленные действия: `_on_response`
+        забрал их заранее. Любая другая ошибка чтения по-прежнему видна плагину.
+        """
+        try:
+            self.pull_actions(page)
+        except Exception as exc:
+            if type(exc).__name__ != "TargetClosedError":
+                raise
         links = attribute(
             self.actions, self.calls,
             window_ms=self.window_ms,

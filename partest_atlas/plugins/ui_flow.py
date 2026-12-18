@@ -76,6 +76,7 @@ def atlas_ui_flow(request):
             run=_state["run"],
         ).attach(page)
         записано.append((recorder, page))
+        _state["attached"] = True
         return recorder
 
     yield подключить
@@ -110,6 +111,9 @@ def pytest_sessionfinish(session, exitstatus) -> None:  # noqa: ARG001
         return
     if not _state.get("executed"):
         print(f"[atlas] ui_flow: {ui_flow.KIND} не записан (тесты не исполнялись)")
+        return
+    if not _state.get("attached"):
+        print(f"[atlas] ui_flow: {ui_flow.KIND} не записан (страницы не подключены)")
         return
     if _state.get("drain_failed"):
         print(f"[atlas] ui_flow: {ui_flow.KIND} не записан (не все страницы дочитаны)")
