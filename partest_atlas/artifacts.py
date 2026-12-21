@@ -65,8 +65,7 @@ KINDS: Dict[str, str] = {
 }
 
 #: Ключ полезной нагрузки у каждого вида: под ним лежат записи, их число — размер
-#: артефакта. Часть контракта: потребитель не держит свою таблицу. `load.profile` здесь
-#: нет — формат вида не согласован, и его пока никто не пишет.
+#: артефакта. Часть контракта: потребитель не держит свою таблицу.
 PAYLOAD_KEYS: Dict[str, str] = {
     "db.schema": "databases",
     "db.effects": "records",
@@ -75,6 +74,7 @@ PAYLOAD_KEYS: Dict[str, str] = {
     "contract.openapi": "operations",
     "specs.requirements": "requirements",
     "ui.flow": "links",
+    "load.profile": "profiles",
     "runner.history": "runs",
 }
 
@@ -533,6 +533,15 @@ def validate(
     elif not isinstance(doc["collector"], str):
         problems.append(t(f"collector: ожидалась строка, получено {type(doc['collector']).__name__}",
                           f"collector: expected a string, got {type(doc['collector']).__name__}"))
+
+    if doc_kind == "load.profile":
+        from partest_atlas._payload import validate_load  # noqa: PLC0415
+
+        problems.extend(validate_load(doc))
+    elif doc_kind == "specs.requirements":
+        from partest_atlas._payload import validate_specs  # noqa: PLC0415
+
+        problems.extend(validate_specs(doc))
 
     return problems
 

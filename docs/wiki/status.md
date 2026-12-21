@@ -1,7 +1,7 @@
 ---
 title: Статус partest-atlas
 status: current
-verified: 2026-12-18
+verified: 2026-12-21
 sources: [partest_atlas/__init__.py, CHANGELOG.md]
 audience: agent
 allow_version_literals: true
@@ -16,7 +16,7 @@ allow_version_literals: true
 
 | | |
 |---|---|
-| Версия | 0.5.1, выпуск 2026-12-18: три совместимых исправления `ui.flow` и `swagger_auth`; схема артефактов 2 не меняется |
+| Версия | 0.6.0, подготовленный кандидат 2026-12-21: `load.profile.profiles` и provenance требований; схема артефактов 2 не меняется. Полный набор — **904 passed, 1 skipped**. Последний опубликованный выпуск — 0.5.1 |
 | 0.5.0 | Выпуск 2026-11-28 — прекращена поддержка Python 3.10–3.13 и partest 2.x; метаданные, установка и документация переведены на Python 3.14 и partest 3.x. |
 | 0.4.0 | Выпуск 2026-11-17 — `CHANGELOG.md`: `partest-atlas collect specs`, provenance и корректные пустые артефакты `ui.flow`, глобально уникальные ID и отказ UNC в `specs`; схема артефактов 2. |
 | 0.3.0 | `CHANGELOG.md`, выпуск 0.3.0: `partest-atlas collect openapi\|db-schema\|container-logs` — [[components/collect]]; `contract.openapi` с `info` и `source`; `database.schemas: auto`, `database.key`, «нет ни одной таблицы» — ошибка; транзакция только на чтение механизмом (`adapters.postgres.read_only`); ленивое соединение `db_effects`; `--lang ru\|en` и язык по локали; пол partest 2.6.0. Набор формата: метка прогона `run` в `db.effects`/`bus.flow`, фазы `setup`/`call`/`teardown` (`db_effects.phases`), `write(..., collected_at=)`, `validate(kind=, scope=)` и `check` сверяют вид с именем и область с каталогом, `PAYLOAD_KEYS`, `inspect`/`discover_scopes`, `__all__` у `artifacts`, `config`, `collect.history`, записи `runs` непрозрачны, `containers.logs.logs` (прочитан/не прочитан, строки), нормализация `ui.flow.screen`, схема 1 — `invalid`. Раунд по находкам контролёров шага 1а: пол partest `>=2.8,<3` и загрузка спецификации у владельца (`resolve_swagger`, `redact_url`), несколько служб в `contract.openapi` (`services`, `service` у операции), правило имени области в `artifacts.Scope`, договор `atlas-config` (неизвестные ключи, UNC), `keep_runs` (20), маскировка всей полезной нагрузки при записи, таблица — пара (схема, имя), `connect_timeout`. Сводный раунд контролёров по кандидату: правило области через `fullmatch`, `check` без трассировок, печать записанного без Cc/Cf, потолки разбора и бюджет маскировки, UNC в любом написании, секретные ключи и неприкосновенные идентификаторы, `keep_runs` — прогон по `run.id` плюс последняя запись связи, `attempts` (дельта за все попытки повтора), строгое чтение у `check`/`show`, голый `collect`, `resolvedFrom`, `collectedAt` у служб; pass-through `lifecycle_plugins` без схемы со стороны агента. Схема — 2, аддитивно |
@@ -49,7 +49,7 @@ allow_version_literals: true
   команды, а не обёртки. На Windows скрипты `.cmd`/`.bat` идут через `cmd.exe` с отказом
   от аргументов с `% " & | < > ^` и управляющими символами — граница в
   [[components/overview]].
-- `tests/` — 881 проверка (прогон 2026-11-28 на Python 3.14.4: 880 passed, 1 skipped;
+- `tests/` — 905 проверок (прогон 2026-12-21 на Python 3.14.4: 904 passed, 1 skipped;
   пропуск — `ATLAS_TEST_PG_DSN` не задан, живая база не запускалась): контракт, атомарность,
   упаковка, девять сборщиков, три плагина (у `db_effects` — сквозь настоящий pytest, в том числе под xdist), обёртка
   (на Windows — с настоящим `cmd.exe`), команда; срез покрытия — на образцах

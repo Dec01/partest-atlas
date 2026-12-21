@@ -90,6 +90,12 @@ atlas/<система>/<контур>/ui_flow.json
 Заголовок каждого файла несёт `version`, `kind`, `scope` и время сбора, поэтому потребитель
 может честно сказать «артефакт старого формата», а не упасть на отсутствующем поле.
 
+`load.profile` хранит список `profiles`: каноническую операцию, профиль и статус прогона, RPS,
+задержки, ошибки/5xx, насыщение, деградацию и события — без сырых запросов. У требований
+`specs.requirements` необязательные `links` сохраняют цель, confidence, evidence и метку прогона.
+Оба формата проверяются `partest_atlas.artifacts.validate`/`inspect`; подробное описание —
+`docs/wiki/components/artifacts.md`.
+
 ## Отношение к partest
 
 `partest-atlas` зависит от [`partest`](https://pypi.org/project/partest/) (`partest>=3.0.0,<4`)

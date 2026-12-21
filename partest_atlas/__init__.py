@@ -10,6 +10,6 @@
 from partest_atlas.artifacts import KINDS, SCHEMA_VERSION, Scope
 
 # Единственный литерал версии: `pyproject.toml` берёт его динамически.
-__version__ = "0.5.1"
+__version__ = "0.6.0"
 
 __all__ = ["KINDS", "SCHEMA_VERSION", "Scope", "__version__"]

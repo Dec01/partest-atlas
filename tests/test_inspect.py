@@ -96,8 +96,8 @@ def test_a_version_1_artifact_is_refused_with_advice():
 # --- ключ полезной нагрузки -------------------------------------------------------------
 
 
-def test_every_kind_but_load_profile_declares_its_payload_key():
-    assert set(PAYLOAD_KEYS) == set(KINDS) - {"load.profile"}
+def test_every_kind_declares_its_payload_key():
+    assert set(PAYLOAD_KEYS) == set(KINDS)
 
 
 @pytest.mark.parametrize(

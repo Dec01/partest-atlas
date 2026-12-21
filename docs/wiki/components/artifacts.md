@@ -1,8 +1,8 @@
 ---
 title: Контракт артефактов
 status: current
-verified: 2026-12-18
-sources: [partest_atlas/artifacts.py, partest_atlas/__init__.py, partest_atlas/cli.py, partest_atlas/collect/ui_flow.py, partest_atlas/collect/specs.py]
+verified: 2026-12-21
+sources: [partest_atlas/artifacts.py, partest_atlas/_payload.py, partest_atlas/__init__.py, partest_atlas/cli.py, partest_atlas/collect/ui_flow.py, partest_atlas/collect/specs.py]
 audience: agent
 ---
 
@@ -67,9 +67,8 @@ audience: agent
 | `contract.openapi` | `operations` |
 | `specs.requirements` | `requirements` |
 | `ui.flow` | `links` |
+| `load.profile` | `profiles` |
 | `runner.history` | `runs` |
-
-`load.profile` в таблице нет: формат вида не согласован, и его пока никто не пишет.
 
 Аддитивные поля схемы 2, появившиеся без смены версии (`CHANGELOG.md`):
 
@@ -102,8 +101,64 @@ audience: agent
 
 Что внутри `runner.history` и что значит срез покрытия в его записях — [[components/history]].
 
-`load.profile` пишет не этот пакет, а `partest-load`. Вид объявлен здесь, потому что формат
-общий: место объявления и место записи — разные вещи.
+## Нагрузочный профиль: `load.profile`
+
+Пишет `partest-load`; владелец общего формата и проверки — этот пакет. Полезная нагрузка —
+`profiles: []`: пустой список означает явное отсутствие замеров, отсутствующий файл — что сбор
+не выполнялся. Одна запись описывает один прогон одной операции:
+
+```json
+{
+  "operation": {"method": "GET", "path": "/items/{itemId}", "canonicalPath": "/items/{}", "key": "GET /items/{}"},
+  "profile": {"name": "steady-read", "type": "linear"},
+  "run": {"id": "run-1", "startedAt": "2026-12-21T10:00:00+00:00", "finishedAt": "2026-12-21T10:05:00+00:00", "status": "completed"},
+  "metrics": {
+    "totalRequests": 100, "successRequests": 95, "errorRequests": 5, "server5xxRequests": 2,
+    "actualRps": 19.5, "durationSec": 5.0,
+    "successRatePct": 95.0, "errorRatePct": 5.0, "server5xxRatePct": 2.0,
+    "latencyMs": {"p50": 20.0, "p95": 80.0, "p99": 120.0, "max": 150.0},
+    "saturationPointConcurrency": 40,
+    "degradationSlopePctPerMin": 1.5, "degradationStatus": "stable"
+  },
+  "events": [{"event": "phase_start", "phase": "plateau"}],
+  "evidence": "measured"
+}
+```
+
+- `operation.key` обязан равняться `method + " " + canonicalPath`; это та же каноническая
+  идентичность, что в `coverage.json`. Точный шаблон сохраняется в `path`.
+- `run.status`: `completed`, `stopped`, `breached`, `cancelled`, `interrupted`. `finishedAt: null`
+  допустим только для отмены/прерывания. Причина остановки и пороги остаются в `events`.
+- `successRequests + errorRequests = totalRequests`; 5xx не может превышать все ошибки. Доли
+  записываются в процентах и не выходят за 0..100.
+- `latencyMs` содержит p50/p95/p99/max. При нуле запросов значения `null`, а не выдуманный ноль.
+  `saturationPointConcurrency` и наклон деградации могут быть `null` — недостаточно наблюдений;
+  тогда `degradationStatus: not_measured`.
+- `rawResults`/`raw_results` запрещены: тела, адреса с параметрами и ответы не входят в общий
+  артефакт. События и вся остальная полезная нагрузка проходят обычную маскировку `write()`.
+
+## Provenance требований
+
+У записи `specs.requirements.requirements[]` необязательный `links` связывает требование с
+наблюдением или объявлением:
+
+```json
+{
+  "target": {"kind": "test", "id": "tests/test_api.py::test_item"},
+  "confidence": "direct",
+  "evidence": "declared",
+  "run": {"id": "run-1", "startedAt": "2026-12-21T10:00:00+00:00"}
+}
+```
+
+`target.kind`: `test`, `operation`, `table`, `feature`; `confidence`: `direct`, `anchor`, `table`,
+`feature`; `evidence`: `measured`, `inferred`, `declared`, `probe`. Это разные оси: прямота связи
+не превращает человеческое заявление в измерение, а `probe` не становится покрытием. `run`
+необязателен для внешнего объявления, но при наличии несёт идентификатор и ISO-время с поясом для
+freshness. Требования без `links` остаются годными.
+
+Оба расширения аддитивны в схеме 2. `validate` проверяет записи, `inspect` возвращает число
+профилей/требований; агрегаты покрытия в артефакты не переносятся.
 
 ## Область действия
 
